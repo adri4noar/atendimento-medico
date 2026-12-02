@@ -3,8 +3,9 @@
 Projeto da disciplina **Criar serviços Web com REST (2026.2)**: sistema web de atendimento médico
 com React, Node.js, Express e MySQL, com três perfis de usuário (médico, secretária e paciente).
 
-- **1ª entrega (este estado do repositório):** backend em Node.js + Express conectado ao MySQL.
-- **2ª entrega:** frontend React, senha com bcrypt no login, JWT e middleware de controle de acesso.
+- **1ª entrega:** backend em Node.js + Express conectado ao MySQL.
+- **2ª entrega (em andamento):** login com bcrypt e JWT, middleware de controle de acesso
+  e rotas por perfil (prontos); registro de atendimento e frontend React (a fazer).
 
 ## Estrutura
 
@@ -15,9 +16,9 @@ atendimento-medico/
     ├── db.js               # pool de conexões mysql2
     ├── models/Usuario.js   # SQL parametrizado + validação RN01
     ├── models/Consulta.js  # SQL parametrizado + validação RN02
-    ├── routes/auth.js      # POST /api/auth/register
+    ├── routes/auth.js      # POST /api/auth/login e /api/auth/register
     ├── routes/consultas.js # POST, GET e PATCH /api/consultas
-    ├── middleware/auth.js  # 2ª entrega
+    ├── middleware/auth.js  # auth (token JWT) e permitir(...perfis)
     ├── utils/ErroApi.js    # erro com status HTTP e mensagem em português
     ├── postman/            # coleção de testes para importar no Postman
     ├── .env.example
@@ -37,7 +38,8 @@ Pré-requisitos: **Node.js LTS** (`node -v`, `npm -v`) e **MySQL 8** rodando.
    npm install
    cp .env.example .env     # no Windows: copy .env.example .env
    ```
-   Edite o `.env` com a senha do seu MySQL (`DB_PASSWORD`).
+   Edite o `.env` com a senha do seu MySQL (`DB_PASSWORD`) e troque o `JWT_SECRET` por um texto
+   longo e aleatório. Sem `JWT_SECRET` a API não inicia.
 3. Inicie a API:
    ```bash
    npm run dev
@@ -48,16 +50,39 @@ Pré-requisitos: **Node.js LTS** (`node -v`, `npm -v`) e **MySQL 8** rodando.
    API na porta 5000
    ```
 
-## Rotas da 1ª entrega
+## Rotas
 
 Base: `http://localhost:5000/api`
 
-| Método | Rota | Descrição | Respostas |
-|---|---|---|---|
-| POST | `/auth/register` | Cadastra usuário (RF01) | 201, 400 |
-| POST | `/consultas` | Agenda consulta (RF02) | 201, 400 |
-| GET | `/consultas` | Lista consultas com nomes de paciente e médico (RF03) | 200 |
-| PATCH | `/consultas/:id` | Altera status, observações e/ou data_hora (RF04) | 200, 400, 404 |
+| Método | Rota | Quem pode | Descrição | Respostas |
+|---|---|---|---|---|
+| POST | `/auth/login` | Qualquer pessoa | Login; devolve o token JWT | 200, 400, 401 |
+| POST | `/auth/register` | Secretária | Cadastra usuário (RF01) | 201, 400, 401, 403 |
+| POST | `/consultas` | Secretária | Agenda consulta (RF02) | 201, 400, 401, 403 |
+| GET | `/consultas` | Secretária | Lista todas as consultas com nomes de paciente e médico (RF03) | 200, 401, 403 |
+| GET | `/consultas/medico` | Médico | Agenda do médico logado (RF09) | 200, 401, 403 |
+| GET | `/consultas/minhas` | Paciente | Consultas do paciente logado (RF10, RN09) | 200, 401, 403 |
+| PATCH | `/consultas/:id` | Secretária | Altera status, observações e/ou data_hora (RF04) | 200, 400, 401, 403, 404 |
+
+### Autenticação
+
+Faça login e envie o token nas rotas protegidas, no cabeçalho `Authorization: Bearer <token>`.
+
+```json
+POST /api/auth/login
+{ "email": "ana@clinica.com", "senha": "123456", "lembrar": false }
+
+Resposta 200:
+{ "mensagem": "Login realizado com sucesso.", "token": "eyJ...",
+  "usuario": { "id": 1, "nome": "Ana Secretária", "email": "ana@clinica.com", "perfil": "secretaria" } }
+```
+
+- O token carrega `id`, `perfil` e `nome`. Vale 1 hora, ou 7 dias com `"lembrar": true`.
+- E-mail inexistente e senha errada dão a mesma resposta: 401 `E-mail ou senha inválidos.`
+- Sem token, token inválido ou expirado: 401. Perfil sem permissão: 403.
+- Usuários do `banco/dados.sql` (todos com senha `123456`): `ana@clinica.com` (secretária),
+  `carlos@clinica.com` e `marta@clinica.com` (médicos), `joao@email.com`, `maria@email.com` e
+  `pedro@email.com` (pacientes).
 
 ### Exemplos
 
@@ -96,7 +121,8 @@ Todas as respostas são JSON. Erros vêm no formato `{ "erro": "mensagem em port
 ### Testes
 
 Importe `backend/postman/atendimento-medico.postman_collection.json` no Postman (ou Insomnia)
-e execute as requisições **na ordem**. Os IDs criados ficam salvos nas variáveis da coleção.
+e execute as requisições **na ordem**. A primeira faz login com a secretária do `dados.sql` e guarda
+o token, que a coleção envia em todas as requisições. Os IDs criados ficam nas variáveis da coleção.
 Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e-mail é único.
 
 ## Regras implementadas
@@ -108,6 +134,9 @@ Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e
   obrigatória e válida; status `agendada`, `realizada` ou `cancelada`; o mesmo médico não pode ter
   duas consultas no mesmo horário (400, inclusive ao remarcar).
 - **RN03:** a API executa `SELECT 1` e só chama `app.listen` depois que o MySQL responde.
+- **Login e acesso:** senha conferida com `bcrypt.compare`; token JWT assinado com `JWT_SECRET`;
+  middleware `auth` (token obrigatório, 401) e `permitir(...perfis)` (perfil, 403). O cadastro de
+  usuários é exclusivo da secretária.
 - **RNF01:** 201 para criação; 200 para consulta e alteração; 400 para dados inválidos; 404 para
   recurso inexistente.
 - **RNF02:** todo SQL usa `pool.execute` com parâmetros `?`. Erros inesperados devolvem uma
@@ -126,5 +155,9 @@ Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e
 4. **Formato de data/hora:** aceita `AAAA-MM-DD HH:MM`, com ou sem segundos, separado por espaço
    ou `T`. A API devolve no formato `AAAA-MM-DD HH:MM:SS`, sem conversão de fuso (`dateStrings`).
 5. **CPF:** aceita com ou sem máscara e é gravado com 11 dígitos.
+6. **Validade do token:** 1 hora por padrão e 7 dias com "Lembrar de mim".
+7. **Login sem e-mail ou senha:** retorna **400** (dado faltando). Credenciais erradas retornam **401**.
+8. **Primeira secretária:** como o cadastro exige uma secretária logada, a primeira vem do
+   `banco/dados.sql`, com a senha já em hash BCrypt.
 
 > Use apenas dados fictícios.

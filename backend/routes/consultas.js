@@ -1,12 +1,14 @@
 const express = require('express');
 const Consulta = require('../models/Consulta');
+const { auth, permitir } = require('../middleware/auth');
 
 const router = express.Router();
 
-// 1ª entrega: rotas ainda sem proteção. Na 2ª, todas exigem token (RN07/RN08).
+// todas as rotas de consulta precisam de token (RN07/RN08)
+router.use(auth);
 
-// POST /api/consultas  (RF02 + RN02)
-router.post('/', async (req, res, next) => {
+// POST /api/consultas (RF02, RN02) - só a secretária agenda
+router.post('/', permitir('secretaria'), async (req, res, next) => {
   try {
     const consulta = await Consulta.criar(req.body);
     res.status(201).json({ mensagem: 'Consulta agendada com sucesso.', consulta });
@@ -15,8 +17,8 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-// GET /api/consultas  (RF03)
-router.get('/', async (req, res, next) => {
+// GET /api/consultas (RF03) - secretária vê todas
+router.get('/', permitir('secretaria'), async (req, res, next) => {
   try {
     const consultas = await Consulta.listar();
     res.status(200).json(consultas);
@@ -25,8 +27,29 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// PATCH /api/consultas/:id  (RF04: status, observações e remarcação)
-router.patch('/:id', async (req, res, next) => {
+// GET /api/consultas/medico (RF09) - agenda do médico logado
+// pega o id do token pra um médico não conseguir ver a agenda de outro
+router.get('/medico', permitir('medico'), async (req, res, next) => {
+  try {
+    const consultas = await Consulta.listarPorMedico(req.usuario.id);
+    res.status(200).json(consultas);
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+// GET /api/consultas/minhas (RF10, RN09) - consultas do paciente logado
+router.get('/minhas', permitir('paciente'), async (req, res, next) => {
+  try {
+    const consultas = await Consulta.listarPorPaciente(req.usuario.id);
+    res.status(200).json(consultas);
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+// PATCH /api/consultas/:id (RF04) - status, observações e remarcar
+router.patch('/:id', permitir('secretaria'), async (req, res, next) => {
   try {
     const consulta = await Consulta.atualizar(req.params.id, req.body);
     res.status(200).json({ mensagem: 'Consulta atualizada com sucesso.', consulta });
@@ -35,6 +58,6 @@ router.patch('/:id', async (req, res, next) => {
   }
 });
 
-// 2ª entrega: GET /medico, GET /minhas, PATCH /:id/atendimento.
+// TODO: PATCH /:id/atendimento (médico registra o atendimento)
 
 module.exports = router;

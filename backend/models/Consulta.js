@@ -109,6 +109,24 @@ async function listar() {
   return linhas;
 }
 
+// RF09: consultas do médico logado
+async function listarPorMedico(medicoId) {
+  const [linhas] = await pool.execute(
+    `${SELECT_COM_NOMES} WHERE c.medico_id = ? ORDER BY c.data_hora`,
+    [medicoId]
+  );
+  return linhas;
+}
+
+// RF10/RN09: só as consultas do próprio paciente
+async function listarPorPaciente(pacienteId) {
+  const [linhas] = await pool.execute(
+    `${SELECT_COM_NOMES} WHERE c.paciente_id = ? ORDER BY c.data_hora`,
+    [pacienteId]
+  );
+  return linhas;
+}
+
 async function buscarPorId(id) {
   const [linhas] = await pool.execute(`${SELECT_COM_NOMES} WHERE c.id = ?`, [id]);
   return linhas[0] || null;
@@ -155,4 +173,12 @@ async function atualizar(id, dados) {
   return buscarPorId(consultaId);
 }
 
-module.exports = { STATUS, criar, listar, buscarPorId, atualizar };
+module.exports = {
+  STATUS,
+  criar,
+  listar,
+  listarPorMedico,
+  listarPorPaciente,
+  buscarPorId,
+  atualizar,
+};
