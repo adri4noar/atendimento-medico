@@ -112,4 +112,29 @@ async function buscarPorEmail(email) {
   return linhas[0] || null;
 }
 
-module.exports = { PERFIS, criar, buscarPorId, buscarPorEmail };
+// Hash de uma senha qualquer, usado quando o e-mail não existe: assim o tempo de
+// resposta é parecido nos dois casos e não revela quais e-mails estão cadastrados.
+const HASH_FALSO = bcrypt.hashSync('senha-que-nao-existe', 10);
+
+// RN05: confere e-mail e senha. Devolve o usuário sem a senha, ou lança 401
+// com a mesma mensagem para e-mail inexistente e senha errada.
+async function autenticar(dados) {
+  const email = dados && typeof dados.email === 'string' ? dados.email.trim() : '';
+  const senha = dados && typeof dados.senha === 'string' ? dados.senha : '';
+
+  if (!email || !senha) {
+    throw new ErroApi(400, 'Informe o e-mail e a senha.');
+  }
+
+  const usuario = await buscarPorEmail(email);
+  const senhaConfere = await bcrypt.compare(senha, usuario ? usuario.senha : HASH_FALSO);
+
+  if (!usuario || !senhaConfere) {
+    throw new ErroApi(401, 'E-mail ou senha inválidos.');
+  }
+
+  const { senha: _hash, ...semSenha } = usuario;
+  return semSenha;
+}
+
+module.exports = { PERFIS, criar, buscarPorId, buscarPorEmail, autenticar };

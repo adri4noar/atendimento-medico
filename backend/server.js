@@ -16,7 +16,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/consultas', consultasRoutes);
 
-// Rota inexistente → 404 em JSON.
+// Rota inexistente: 404 em JSON.
 app.use((req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada.' });
 });
@@ -49,6 +49,12 @@ app.use((erro, req, res, next) => {
 
 // RN03: só começa a ouvir depois que o MySQL responde.
 async function iniciar() {
+  // Sem JWT_SECRET não dá para gerar nem conferir tokens (RN06).
+  if (!process.env.JWT_SECRET) {
+    console.error('Defina JWT_SECRET no arquivo .env.');
+    process.exit(1);
+  }
+
   try {
     await pool.query('SELECT 1');
     console.log('MySQL conectado');
