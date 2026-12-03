@@ -137,4 +137,20 @@ async function autenticar(dados) {
   return semSenha;
 }
 
-module.exports = { PERFIS, criar, buscarPorId, buscarPorEmail, autenticar };
+// lista para os selects do frontend (agendar consulta); filtra por perfil se vier
+async function listar(perfil) {
+  if (perfil === undefined) {
+    const [linhas] = await pool.execute(`SELECT ${COLUNAS_PUBLICAS} FROM usuarios ORDER BY nome`);
+    return linhas;
+  }
+  if (!PERFIS.includes(perfil)) {
+    throw new ErroApi(400, 'Perfil inválido. Use medico, secretaria ou paciente.');
+  }
+  const [linhas] = await pool.execute(
+    `SELECT ${COLUNAS_PUBLICAS} FROM usuarios WHERE perfil = ? ORDER BY nome`,
+    [perfil]
+  );
+  return linhas;
+}
+
+module.exports = { PERFIS, criar, listar, buscarPorId, buscarPorEmail, autenticar };

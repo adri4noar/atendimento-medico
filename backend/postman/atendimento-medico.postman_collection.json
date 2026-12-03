@@ -409,6 +409,75 @@
           }
         },
         {
+          "name": "Listar médicos (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('só médicos e sem senha', () => {",
+                  "  const lista = pm.response.json();",
+                  "  pm.expect(lista.length).to.be.above(0);",
+                  "  lista.forEach((u) => { pm.expect(u.perfil).to.eql('medico'); pm.expect(u).to.not.have.property('senha'); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios?perfil=medico"
+          }
+        },
+        {
+          "name": "Listar com perfil inválido (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios?perfil=admin"
+          }
+        },
+        {
+          "name": "Paciente tenta listar usuários (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPaciente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "E-mail repetido (400)",
           "request": {
             "method": "POST",

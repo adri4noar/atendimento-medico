@@ -6,6 +6,7 @@ const pool = require('./db');
 const ErroApi = require('./utils/ErroApi');
 const authRoutes = require('./routes/auth');
 const consultasRoutes = require('./routes/consultas');
+const usuariosRoutes = require('./routes/usuarios');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,6 +16,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/consultas', consultasRoutes);
+app.use('/api/usuarios', usuariosRoutes);
 
 // Rota inexistente: 404 em JSON.
 app.use((req, res) => {
