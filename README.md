@@ -5,7 +5,7 @@ com React, Node.js, Express e MySQL, com três perfis de usuário (médico, secr
 
 - **1ª entrega:** backend em Node.js + Express conectado ao MySQL.
 - **2ª entrega (em andamento):** login com bcrypt e JWT, middleware de controle de acesso
-  e rotas por perfil (prontos); registro de atendimento e frontend React (a fazer).
+  e rotas por perfil (prontos); frontend React (a fazer).
 
 ## Estrutura
 
@@ -63,6 +63,7 @@ Base: `http://localhost:5000/api`
 | GET | `/consultas/medico` | Médico | Agenda do médico logado (RF09) | 200, 401, 403 |
 | GET | `/consultas/minhas` | Paciente | Consultas do paciente logado (RF10, RN09) | 200, 401, 403 |
 | PATCH | `/consultas/:id` | Secretária | Altera status, observações e/ou data_hora (RF04) | 200, 400, 401, 403, 404 |
+| PATCH | `/consultas/:id/atendimento` | Médico da consulta | Registra o atendimento e marca como realizada (RF09, RN09) | 200, 400, 401, 403, 404 |
 
 ### Autenticação
 
@@ -116,6 +117,15 @@ PATCH /api/consultas/1
 { "status": "realizada", "observacoes": "Retorno em 30 dias." }
 ```
 
+Registro de atendimento (token do médico da consulta):
+
+```json
+PATCH /api/consultas/1/atendimento
+{ "observacoes": "Pressão 12/8. Manter medicação e retornar em 60 dias." }
+```
+
+Observações são obrigatórias. Consulta de outro médico dá 403 e consulta cancelada dá 400.
+
 Todas as respostas são JSON. Erros vêm no formato `{ "erro": "mensagem em português" }`.
 
 ### Testes
@@ -157,7 +167,9 @@ Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e
 5. **CPF:** aceita com ou sem máscara e é gravado com 11 dígitos.
 6. **Validade do token:** 1 hora por padrão e 7 dias com "Lembrar de mim".
 7. **Login sem e-mail ou senha:** retorna **400** (dado faltando). Credenciais erradas retornam **401**.
-8. **Primeira secretária:** como o cadastro exige uma secretária logada, a primeira vem do
+8. **Registro de atendimento:** grava as observações e muda o status para `realizada`.
+   Não é permitido em consulta cancelada (400).
+9. **Primeira secretária:** como o cadastro exige uma secretária logada, a primeira vem do
    `banco/dados.sql`, com a senha já em hash BCrypt.
 
 > Use apenas dados fictícios.

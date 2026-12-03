@@ -58,6 +58,15 @@ router.patch('/:id', permitir('secretaria'), async (req, res, next) => {
   }
 });
 
-// TODO: PATCH /:id/atendimento (médico registra o atendimento)
+// PATCH /api/consultas/:id/atendimento (RF09, RN09) - médico registra o atendimento
+// o model confere se a consulta é mesmo desse médico
+router.patch('/:id/atendimento', permitir('medico'), async (req, res, next) => {
+  try {
+    const consulta = await Consulta.registrarAtendimento(req.params.id, req.usuario.id, req.body);
+    res.status(200).json({ mensagem: 'Atendimento registrado com sucesso.', consulta });
+  } catch (erro) {
+    next(erro);
+  }
+});
 
 module.exports = router;

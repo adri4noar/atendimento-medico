@@ -173,6 +173,35 @@ async function atualizar(id, dados) {
   return buscarPorId(consultaId);
 }
 
+// RF09 + RN09: o médico registra o atendimento só nas consultas dele.
+// Grava as observações e marca a consulta como realizada.
+async function registrarAtendimento(id, medicoId, dados) {
+  const consultaId = idValido(id);
+  if (!consultaId) throw new ErroApi(400, 'ID da consulta inválido.');
+
+  const observacoes = dados ? validarObservacoes(dados.observacoes ?? null) : null;
+  if (!observacoes) {
+    throw new ErroApi(400, 'Escreva as observações do atendimento.');
+  }
+
+  const consulta = await buscarPorId(consultaId);
+  if (!consulta) throw new ErroApi(404, 'Consulta não encontrada.');
+
+  if (consulta.medico_id !== medicoId) {
+    throw new ErroApi(403, 'Você só pode registrar atendimento nas suas consultas.');
+  }
+  if (consulta.status === 'cancelada') {
+    throw new ErroApi(400, 'Não é possível registrar atendimento em uma consulta cancelada.');
+  }
+
+  await pool.execute(
+    "UPDATE consultas SET observacoes = ?, status = 'realizada' WHERE id = ?",
+    [observacoes, consultaId]
+  );
+
+  return buscarPorId(consultaId);
+}
+
 module.exports = {
   STATUS,
   criar,
@@ -181,4 +210,5 @@ module.exports = {
   listarPorPaciente,
   buscarPorId,
   atualizar,
+  registrarAtendimento,
 };
