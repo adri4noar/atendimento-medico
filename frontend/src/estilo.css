@@ -1,0 +1,313 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  background: #eef2f6;
+  color: #1f2933;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 16px;
+  background: #1d6fa5;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+input {
+  font: inherit;
+}
+
+/* login */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cartao-login {
+  width: 100%;
+  max-width: 360px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cartao-login h1 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #d6e6f2;
+  color: #1d6fa5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cartao-login label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.cartao-login input[type='email'],
+.cartao-login input[type='password'] {
+  padding: 9px 10px;
+  border: 1px solid #c3ccd5;
+  border-radius: 6px;
+}
+
+.linha-opcoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.cartao-login .lembrar {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+button.link {
+  background: none;
+  color: #1d6fa5;
+  padding: 0;
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+
+.erro {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.aviso {
+  margin: 0;
+  color: #52606d;
+  font-size: 0.85rem;
+}
+
+/* painel */
+.painel {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.painel h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 8px;
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.cabecalho div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+button.secundario {
+  background: #e4e9ee;
+  color: #1f2933;
+}
+
+button.perigo {
+  background: #b42318;
+}
+
+.sucesso {
+  margin: 0;
+  color: #027a48;
+  font-size: 0.9rem;
+}
+
+/* abas da secretária */
+.abas {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid #c3ccd5;
+  margin-bottom: 16px;
+}
+
+.abas button {
+  background: none;
+  color: #52606d;
+  border-radius: 6px 6px 0 0;
+}
+
+.abas button.ativa {
+  background: #1d6fa5;
+  color: #fff;
+}
+
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+select,
+textarea {
+  font: inherit;
+  padding: 7px 8px;
+  border: 1px solid #c3ccd5;
+  border-radius: 6px;
+}
+
+/* tabelas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e4e9ee;
+  font-size: 0.9rem;
+  vertical-align: top;
+}
+
+th {
+  background: #f5f7fa;
+  font-weight: 600;
+}
+
+td.obs {
+  max-width: 260px;
+  color: #52606d;
+}
+
+td.acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+td.acoes button {
+  padding: 6px 10px;
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+.status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-agendada {
+  background: #d6e6f2;
+  color: #1d6fa5;
+}
+
+.status-realizada {
+  background: #d1fadf;
+  color: #027a48;
+}
+
+.status-cancelada {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+/* formulários */
+.formulario {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.formulario input {
+  padding: 8px 10px;
+  border: 1px solid #c3ccd5;
+  border-radius: 6px;
+}
+
+.formulario h2,
+.formulario p {
+  margin: 0;
+}
+
+.botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* modal */
+.fundo-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  width: 100%;
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.painel > .aviso {
+  margin-top: 16px;
+}

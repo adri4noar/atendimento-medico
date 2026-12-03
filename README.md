@@ -5,25 +5,32 @@ com React, Node.js, Express e MySQL, com três perfis de usuário (médico, secr
 
 - **1ª entrega:** backend em Node.js + Express conectado ao MySQL.
 - **2ª entrega (em andamento):** login com bcrypt e JWT, middleware de controle de acesso
-  e rotas por perfil (prontos); frontend React (a fazer).
+  e rotas por perfil; frontend React com login e painéis da secretária, do médico e do paciente.
 
 ## Estrutura
 
 ```
 atendimento-medico/
 ├── banco/                  # schema.sql e dados.sql (contrato com o projeto de POO)
-└── backend/
-    ├── db.js               # pool de conexões mysql2
-    ├── models/Usuario.js   # SQL parametrizado + validação RN01
-    ├── models/Consulta.js  # SQL parametrizado + validação RN02
-    ├── routes/auth.js      # POST /api/auth/login e /api/auth/register
-    ├── routes/consultas.js # POST, GET e PATCH /api/consultas
-    ├── middleware/auth.js  # auth (token JWT) e permitir(...perfis)
-    ├── utils/ErroApi.js    # erro com status HTTP e mensagem em português
-    ├── postman/            # coleção de testes para importar no Postman
-    ├── .env.example
-    ├── package.json
-    └── server.js
+├── backend/
+│   ├── db.js               # pool de conexões mysql2
+│   ├── models/Usuario.js   # SQL parametrizado + validação RN01
+│   ├── models/Consulta.js  # SQL parametrizado + validação RN02
+│   ├── routes/auth.js      # POST /api/auth/login e /api/auth/register
+│   ├── routes/consultas.js # POST, GET e PATCH /api/consultas
+│   ├── routes/usuarios.js  # GET /api/usuarios (lista para o agendamento)
+│   ├── middleware/auth.js  # auth (token JWT) e permitir(...perfis)
+│   ├── utils/ErroApi.js    # erro com status HTTP e mensagem em português
+│   ├── postman/            # coleção de testes para importar no Postman
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+└── frontend/               # React + Vite
+    ├── src/services/api.js # axios com VITE_API_URL e token em toda requisição
+    ├── src/pages/          # Login e os painéis de cada perfil
+    ├── src/components/     # cabeçalho com o botão Sair e etiqueta de status
+    ├── src/RotaProtegida.jsx
+    └── .env.example
 ```
 
 ## Como executar
@@ -49,6 +56,30 @@ Pré-requisitos: **Node.js LTS** (`node -v`, `npm -v`) e **MySQL 8** rodando.
    MySQL conectado
    API na porta 5000
    ```
+4. Em outro terminal, inicie o frontend:
+   ```bash
+   cd frontend
+   npm install
+   cp .env.example .env     # no Windows: copy .env.example .env
+   npm run dev
+   ```
+   Abra `http://localhost:5173`. O `.env` do frontend só tem `VITE_API_URL`
+   (padrão `http://localhost:5000/api`).
+
+## Frontend
+
+- **Login:** e-mail e senha, com "Lembrar de mim" e "Esqueci minha senha". Depois do login cada
+  perfil vai para a sua tela: `/secretaria`, `/medico` ou `/paciente`.
+- **Lembrar de mim (RN10):** marcado, o token fica no `localStorage` e vale 7 dias; desmarcado,
+  fica no `sessionStorage` e some ao fechar a aba.
+- **Rotas protegidas:** sem login volta para `/login`; perfil errado vai para o próprio painel.
+  Isso é só navegação, quem bloqueia de fato é o backend (401/403).
+- **Sair (RF11):** apaga o token e volta para o login. Token vencido também volta para o login.
+- **Secretária:** lista todas as consultas com filtro por status, edita (status, observações,
+  remarcar), cancela, agenda consultas escolhendo paciente e médico da lista e cadastra usuários.
+- **Médico (RF09):** vê a própria agenda, separada em próximos atendimentos e histórico, e
+  registra o atendimento com as observações.
+- **Paciente (RF10):** vê só as próprias consultas, com médico, status e observações.
 
 ## Rotas
 
@@ -58,6 +89,7 @@ Base: `http://localhost:5000/api`
 |---|---|---|---|---|
 | POST | `/auth/login` | Qualquer pessoa | Login; devolve o token JWT | 200, 400, 401 |
 | POST | `/auth/register` | Secretária | Cadastra usuário (RF01) | 201, 400, 401, 403 |
+| GET | `/usuarios?perfil=medico` | Secretária | Lista usuários, com filtro opcional por perfil (usado no agendamento) | 200, 400, 401, 403 |
 | POST | `/consultas` | Secretária | Agenda consulta (RF02) | 201, 400, 401, 403 |
 | GET | `/consultas` | Secretária | Lista todas as consultas com nomes de paciente e médico (RF03) | 200, 401, 403 |
 | GET | `/consultas/medico` | Médico | Agenda do médico logado (RF09) | 200, 401, 403 |
@@ -171,5 +203,10 @@ Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e
    Não é permitido em consulta cancelada (400).
 9. **Primeira secretária:** como o cadastro exige uma secretária logada, a primeira vem do
    `banco/dados.sql`, com a senha já em hash BCrypt.
+10. **Esqueci minha senha:** a API não tem rota de recuperação de senha, então o link orienta
+   o usuário a procurar a secretária, que cadastra uma nova senha.
+11. **Listagem de usuários:** a rota `GET /api/usuarios` foi criada para o formulário de
+   agendamento mostrar os nomes em vez de pedir o ID. É exclusiva da secretária e não
+   devolve a senha.
 
 > Use apenas dados fictícios.
