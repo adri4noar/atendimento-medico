@@ -77,7 +77,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"ana@clinica.com\",\n  \"senha\": \"123456\",\n  \"lembrar\": false\n}"
+              "raw": "{\n  \"email\": \"ana@clinica.com\",\n  \"senha\": \"123456\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -363,7 +363,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"joao.pereira@email.com\",\n  \"senha\": \"123456\",\n  \"lembrar\": true\n}"
+              "raw": "{\n  \"email\": \"joao.pereira@email.com\",\n  \"senha\": \"123456\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -856,7 +856,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"paulo.mendes@clinica.com\",\n  \"senha\": \"123456\",\n  \"lembrar\": false\n}"
+              "raw": "{\n  \"email\": \"paulo.mendes@clinica.com\",\n  \"senha\": \"123456\"\n}"
             },
             "auth": {
               "type": "noauth"
@@ -1025,7 +1025,7 @@
             "url": "{{baseUrl}}/auth/login",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"carlos@clinica.com\",\n  \"senha\": \"123456\",\n  \"lembrar\": false\n}"
+              "raw": "{\n  \"email\": \"carlos@clinica.com\",\n  \"senha\": \"123456\"\n}"
             },
             "auth": {
               "type": "noauth"
