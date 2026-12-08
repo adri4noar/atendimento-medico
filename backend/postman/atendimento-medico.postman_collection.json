@@ -670,7 +670,7 @@
           ]
         },
         {
-          "name": "Alterar status e observações (200)",
+          "name": "Secretária tenta registrar atendimento (403)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -691,7 +691,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200));"
+                  "pm.test('403', () => pm.response.to.have.status(403));"
                 ]
               }
             }
