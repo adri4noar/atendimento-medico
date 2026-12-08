@@ -4,7 +4,7 @@ Projeto da disciplina **Criar serviços Web com REST (2026.2)**: sistema web de 
 com React, Node.js, Express e MySQL, com três perfis de usuário (médico, secretária e paciente).
 
 - **1ª entrega:** backend em Node.js + Express conectado ao MySQL.
-- **2ª entrega (em andamento):** login com bcrypt e JWT, middleware de controle de acesso
+- **2ª entrega:** login com bcrypt e JWT, middleware de controle de acesso
   e rotas por perfil; frontend React com login e painéis da secretária, do médico e do paciente.
 
 ## Estrutura
@@ -70,8 +70,8 @@ Pré-requisitos: **Node.js LTS** (`node -v`, `npm -v`) e **MySQL 8** rodando.
 
 - **Login:** e-mail e senha, com "Lembrar de mim" e "Esqueci minha senha". Depois do login cada
   perfil vai para a sua tela: `/secretaria`, `/medico` ou `/paciente`.
-- **Lembrar de mim (RN10):** marcado, o token fica no `localStorage` e vale 7 dias; desmarcado,
-  fica no `sessionStorage` e some ao fechar a aba.
+- **Lembrar de mim (RN10):** marcado, o token fica no `localStorage` (sobrevive ao fechar o navegador);
+  desmarcado, fica no `sessionStorage` e some ao fechar a aba. O token vale 1 dia nos dois casos.
 - **Rotas protegidas:** sem login volta para `/login`; perfil errado vai para o próprio painel.
   Isso é só navegação, quem bloqueia de fato é o backend (401/403).
 - **Sair (RF11):** apaga o token e volta para o login. Token vencido também volta para o login.
@@ -103,14 +103,14 @@ Faça login e envie o token nas rotas protegidas, no cabeçalho `Authorization: 
 
 ```json
 POST /api/auth/login
-{ "email": "ana@clinica.com", "senha": "123456", "lembrar": false }
+{ "email": "ana@clinica.com", "senha": "123456" }
 
 Resposta 200:
 { "mensagem": "Login realizado com sucesso.", "token": "eyJ...",
   "usuario": { "id": 1, "nome": "Ana Secretária", "email": "ana@clinica.com", "perfil": "secretaria" } }
 ```
 
-- O token carrega `id`, `perfil` e `nome`. Vale 1 hora, ou 7 dias com `"lembrar": true`.
+- O token carrega `id` e `perfil` e vale 1 dia (`expiresIn: "1d"`).
 - E-mail inexistente e senha errada dão a mesma resposta: 401 `E-mail ou senha inválidos.`
 - Sem token, token inválido ou expirado: 401. Perfil sem permissão: 403.
 - Usuários do `banco/dados.sql` (todos com senha `123456`): `ana@clinica.com` (secretária),
@@ -197,7 +197,7 @@ Antes de repetir os testes, apague os registros ou troque os e-mails, porque o e
 4. **Formato de data/hora:** aceita `AAAA-MM-DD HH:MM`, com ou sem segundos, separado por espaço
    ou `T`. A API devolve no formato `AAAA-MM-DD HH:MM:SS`, sem conversão de fuso (`dateStrings`).
 5. **CPF:** aceita com ou sem máscara e é gravado com 11 dígitos.
-6. **Validade do token:** 1 hora por padrão e 7 dias com "Lembrar de mim".
+6. **Validade do token:** 1 dia (RN06). O "Lembrar de mim" só muda onde o token é guardado no navegador.
 7. **Login sem e-mail ou senha:** retorna **400** (dado faltando). Credenciais erradas retornam **401**.
 8. **Registro de atendimento:** grava as observações e muda o status para `realizada`.
    Não é permitido em consulta cancelada (400).
