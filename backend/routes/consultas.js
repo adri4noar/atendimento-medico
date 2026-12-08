@@ -1,5 +1,6 @@
 const express = require('express');
 const Consulta = require('../models/Consulta');
+const ErroApi = require('../utils/ErroApi');
 const { auth, permitir } = require('../middleware/auth');
 
 const router = express.Router();
@@ -48,9 +49,17 @@ router.get('/minhas', permitir('paciente'), async (req, res, next) => {
   }
 });
 
-// PATCH /api/consultas/:id (RF04) - status, observações e remarcar
+// PATCH /api/consultas/:id (RF04) - a secretária só remarca e cancela (seção 3.1)
+// registrar atendimento (observações e status realizada) é só do médico
 router.patch('/:id', permitir('secretaria'), async (req, res, next) => {
   try {
+    const { status, observacoes } = req.body || {};
+    if (observacoes !== undefined) {
+      throw new ErroApi(403, 'Só o médico registra as observações do atendimento.');
+    }
+    if (status === 'realizada') {
+      throw new ErroApi(403, 'Só o médico registra o atendimento. A secretária remarca e cancela.');
+    }
     const consulta = await Consulta.atualizar(req.params.id, req.body);
     res.status(200).json({ mensagem: 'Consulta atualizada com sucesso.', consulta });
   } catch (erro) {
