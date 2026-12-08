@@ -3,7 +3,7 @@ import api, { mensagemDeErro } from '../../services/api';
 import { formatarDataHora, paraInputDataHora } from '../../utils/formato';
 import Status from '../../components/Status';
 
-// RF03 + RF04: todas as consultas, com filtro e edição (status, observações, remarcar)
+// RF03 + RF04: todas as consultas, com filtro; a secretária remarca e cancela
 export default function ListaConsultas() {
   const [consultas, setConsultas] = useState([]);
   const [filtro, setFiltro] = useState('');
@@ -83,9 +83,11 @@ export default function ListaConsultas() {
                 <td><Status valor={c.status} /></td>
                 <td className="obs">{c.observacoes}</td>
                 <td className="acoes">
-                  <button className="secundario" onClick={() => setEditando(c)}>Editar</button>
                   {c.status === 'agendada' && (
-                    <button className="perigo" onClick={() => mudarStatus(c, 'cancelada')}>Cancelar</button>
+                    <>
+                      <button className="secundario" onClick={() => setEditando(c)}>Remarcar</button>
+                      <button className="perigo" onClick={() => mudarStatus(c, 'cancelada')}>Cancelar</button>
+                    </>
                   )}
                 </td>
               </tr>
@@ -109,9 +111,7 @@ export default function ListaConsultas() {
 }
 
 function EditarConsulta({ consulta, onFechar, onSalvo }) {
-  const [status, setStatus] = useState(consulta.status);
   const [dataHora, setDataHora] = useState(paraInputDataHora(consulta.data_hora));
-  const [observacoes, setObservacoes] = useState(consulta.observacoes || '');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -120,14 +120,9 @@ function EditarConsulta({ consulta, onFechar, onSalvo }) {
     setErro('');
     setSalvando(true);
     try {
-      // manda só o que mudou
-      const dados = {};
-      if (status !== consulta.status) dados.status = status;
-      if (dataHora !== paraInputDataHora(consulta.data_hora)) dados.data_hora = dataHora;
-      if (observacoes !== (consulta.observacoes || '')) dados.observacoes = observacoes;
-      if (Object.keys(dados).length === 0) return onFechar();
+      if (dataHora === paraInputDataHora(consulta.data_hora)) return onFechar();
 
-      await api.patch(`/consultas/${consulta.id}`, dados);
+      await api.patch(`/consultas/${consulta.id}`, { data_hora: dataHora });
       onSalvo();
     } catch (falha) {
       setErro(mensagemDeErro(falha));
@@ -139,28 +134,14 @@ function EditarConsulta({ consulta, onFechar, onSalvo }) {
   return (
     <div className="fundo-modal" onClick={onFechar}>
       <form className="modal formulario" onSubmit={salvar} onClick={(e) => e.stopPropagation()}>
-        <h2>Editar consulta</h2>
+        <h2>Remarcar consulta</h2>
         <p>
           {consulta.paciente_nome} com {consulta.medico_nome}
         </p>
 
         <label>
-          Data e hora
+          Nova data e hora
           <input type="datetime-local" value={dataHora} onChange={(e) => setDataHora(e.target.value)} required />
-        </label>
-
-        <label>
-          Status
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="agendada">Agendada</option>
-            <option value="realizada">Realizada</option>
-            <option value="cancelada">Cancelada</option>
-          </select>
-        </label>
-
-        <label>
-          Observações
-          <textarea rows="3" value={observacoes} onChange={(e) => setObservacoes(e.target.value)} />
         </label>
 
         {erro && <p className="erro">{erro}</p>}
