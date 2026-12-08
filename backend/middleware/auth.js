@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const ErroApi = require('../utils/ErroApi');
 
 // RN07: exige um token JWT válido no cabeçalho "Authorization: Bearer <token>".
-// Se for válido, deixa os dados do usuário logado em req.usuario ({ id, perfil, nome }).
+// Se for válido, deixa os dados do usuário logado em req.usuario ({ id, perfil }).
 function auth(req, res, next) {
   const cabecalho = req.headers.authorization || '';
   const [tipo, token] = cabecalho.split(' ');
@@ -13,7 +13,7 @@ function auth(req, res, next) {
 
   try {
     const dados = jwt.verify(token, process.env.JWT_SECRET);
-    req.usuario = { id: dados.id, perfil: dados.perfil, nome: dados.nome };
+    req.usuario = { id: dados.id, perfil: dados.perfil };
     return next();
   } catch (erro) {
     const mensagem =

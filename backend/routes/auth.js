@@ -5,21 +5,16 @@ const { auth, permitir } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Validade do token: curta por padrão e longa com "Lembrar de mim" (RN10).
-const VALIDADE_PADRAO = '1h';
-const VALIDADE_LEMBRAR = '7d';
-
 // POST /api/auth/login  (RN05 + RN06)
-// Corpo: { email, senha, lembrar }. Resposta: { token, usuario: { id, nome, email, perfil } }.
+// Corpo: { email, senha }. Resposta: { token, usuario: { id, nome, email, perfil } }.
 router.post('/login', async (req, res, next) => {
   try {
     const usuario = await Usuario.autenticar(req.body);
-    const lembrar = req.body.lembrar === true;
 
     const token = jwt.sign(
-      { id: usuario.id, perfil: usuario.perfil, nome: usuario.nome },
+      { id: usuario.id, perfil: usuario.perfil },
       process.env.JWT_SECRET,
-      { expiresIn: lembrar ? VALIDADE_LEMBRAR : VALIDADE_PADRAO }
+      { expiresIn: '1d' }
     );
 
     res.status(200).json({
