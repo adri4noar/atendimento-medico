@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FaUserCircle } from 'react-icons/fa';
 import api, { salvarSessao, mensagemDeErro } from '../services/api';
 
 // cada perfil vai pra sua tela depois do login
@@ -23,7 +24,7 @@ export default function Login() {
     setErro('');
     setCarregando(true);
     try {
-      const { data } = await api.post('/auth/login', { email, senha, lembrar });
+      const { data } = await api.post('/auth/login', { email, senha });
       salvarSessao(data.token, data.usuario, lembrar);
       navigate(PAINEL_DO_PERFIL[data.usuario.perfil], { replace: true });
     } catch (falha) {
@@ -37,10 +38,7 @@ export default function Login() {
     <div className="pagina-login">
       <form className="cartao-login" onSubmit={entrar}>
         <div className="avatar" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 20c0-4 4-6 8-6s8 2 8 6z" />
-          </svg>
+          <FaUserCircle size={64} />
         </div>
         <h1>Atendimento Médico</h1>
 

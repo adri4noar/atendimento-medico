@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { FaSignOutAlt } from 'react-icons/fa';
 import { lerUsuario, limparSessao } from '../services/api';
 
 // topo dos painéis, com o nome de quem está logado e o botão de sair (RF11)
@@ -16,7 +17,9 @@ export default function Cabecalho({ titulo }) {
       <h1>{titulo}</h1>
       <div>
         <span>Olá, {usuario?.nome}</span>
-        <button onClick={sair}>Sair</button>
+        <button onClick={sair}>
+          <FaSignOutAlt /> Sair
+        </button>
       </div>
     </header>
   );
